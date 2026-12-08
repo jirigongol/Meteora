@@ -1,11 +1,25 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.buildkonfig)
 }
+
+val localPropertiesFile = rootProject.file("local.properties")
+
+val localProperties = Properties().apply {
+    if (localPropertiesFile.exists()) {
+        localPropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+val weatherApiKey = localProperties.getProperty("API_KEY")
+    ?: error("Missing API_KEY in local.properties")
 
 kotlin {
     listOf(
@@ -67,6 +81,18 @@ kotlin {
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.testRunner)
         }
+    }
+}
+
+buildkonfig {
+    packageName = "com.jirigongol.meteora"
+
+    defaultConfigs {
+        buildConfigField(
+            STRING,
+            "WEATHER_API_KEY",
+            weatherApiKey
+        )
     }
 }
 
